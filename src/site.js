@@ -19,7 +19,8 @@
   var links=[].slice.call(document.querySelectorAll('.side nav a'));
   var ids=['now','notes','projects','about','beyond','experience','contact'];
   if('IntersectionObserver' in window){
-    var so=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id);});}});},{rootMargin:'-45% 0px -50% 0px'});
+    function hashId(href){if(!href)return '';var i=href.lastIndexOf('#');return i<0?'':href.slice(i+1);}
+    var so=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('active',hashId(l.getAttribute('href'))===e.target.id);});}});},{rootMargin:'-45% 0px -50% 0px'});
     ids.forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el);});
   }
 
@@ -27,7 +28,7 @@
   (function(){
     var root=document.getElementById('tripShow');
     if(!root)return;
-    var MAX=5, IMAGE_MS=5000, BASE='assets/trips/';
+    var MAX=5, IMAGE_MS=5000, BASE='/assets/trips/';
     var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var track=root.querySelector('.ss-track');
     var captionEl=root.querySelector('.ss-caption');
