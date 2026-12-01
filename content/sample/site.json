@@ -28,6 +28,7 @@
     { "id": "top", "label": "Home", "icon": "home" },
     { "id": "now", "label": "Now", "icon": "now" },
     { "id": "notes", "label": "Notes", "icon": "notes" },
+    { "id": "news", "label": "News", "icon": "news", "href": "/news/" },
     { "id": "projects", "label": "Projects", "icon": "projects" },
     { "id": "about", "label": "About", "icon": "about" },
     { "id": "beyond", "label": "Beyond work", "icon": "beyond" },
@@ -37,6 +38,7 @@
   "topMenu": [
     { "href": "#projects", "label": "Projects" },
     { "href": "#notes", "label": "Notes" },
+    { "href": "/news/", "label": "News" },
     { "href": "#now", "label": "Now" },
     { "href": "#about", "label": "About" },
     { "href": "#contact", "label": "Contact" }

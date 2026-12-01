@@ -81,6 +81,16 @@ function needArray(object, key, ctx) {
   return value;
 }
 
+function isSafeNavHref(href) {
+  if (/^#[A-Za-z][A-Za-z0-9_-]*$/.test(href)) return true;
+  if (!href.startsWith('/') || href.startsWith('//') || href.includes('\\') || href.includes('..')) return false;
+  const hashParts = href.split('#');
+  if (hashParts.length > 2) return false;
+  const [pathPart, hash] = hashParts;
+  if (hash != null && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(hash)) return false;
+  return /^\/[A-Za-z0-9._~/-]*$/.test(pathPart);
+}
+
 function safeRelative(rel, label) {
   if (typeof rel !== 'string' || !rel.trim()) fail(`${label} is missing a file name.`);
   const parts = rel.split('/');
@@ -131,6 +141,9 @@ export async function validateContent(site, contentDir) {
     needString(item, 'label', `navigation.${id}`);
     needString(item, 'icon', `navigation.${id}`);
     if (!NAV_ICONS[item.icon]) fail(`navigation.${id}.icon "${item.icon}" is not supported. Use: ${Object.keys(NAV_ICONS).join(', ')}.`);
+    if (item.href != null && !isSafeNavHref(needString(item, 'href', `navigation.${id}`))) {
+      fail(`navigation.${id}.href must be a #fragment or a root-relative path such as /news/.`);
+    }
   }
   if (!ids.has('top')) fail('navigation must include an item with id "top" (the home link).');
 

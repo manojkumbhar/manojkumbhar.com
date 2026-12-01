@@ -1,7 +1,7 @@
 /**
- * Renders the approved one-page site from a content object.
- * Presentation (markup, class names, CSS, behavior) stays fixed.
- * Every visible string comes from the content object.
+ * Renders the site from a content object.
+ * The one-page sections stay fixed. News pages share the same chrome.
+ * Section copy comes from site.json. News stories come from markdown files.
  */
 
 export const NAV_ICONS = {
@@ -13,6 +13,7 @@ export const NAV_ICONS = {
   beyond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
   experience: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>',
   contact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
 };
 
 export const SOCIAL_ICONS = {
@@ -44,6 +45,56 @@ function externalAttrs(href) {
   return isExternal(href) ? ' target="_blank" rel="noopener"' : '';
 }
 
+export function rootHref(href) {
+  if (typeof href !== 'string') return href;
+  if (href.startsWith('#')) return `/${href}`;
+  return href;
+}
+
+function isNewsItem(item) {
+  if (item.id === 'news') return true;
+  const href = item.href || '';
+  return href === '/news' || href === '/news/' || href === '#news' || href === '/#news';
+}
+
+export function navigationWithNews(navigation) {
+  const items = navigation.map((item) => ({ ...item }));
+  if (items.some(isNewsItem)) return items;
+  const news = { id: 'news', label: 'News', icon: 'news', href: '/news/' };
+  const notesAt = items.findIndex((item) => item.id === 'notes');
+  const at = notesAt >= 0 ? notesAt + 1 : Math.min(1, items.length);
+  items.splice(at, 0, news);
+  return items;
+}
+
+function itemHref(item) {
+  if (isNewsItem(item)) {
+    const href = item.href || '/news/';
+    if (href === '/news' || href === '/news/' || href === '#news' || href === '/#news') return '/news/';
+    return rootHref(href);
+  }
+  if (item.href) return rootHref(item.href);
+  return `/#${item.id}`;
+}
+
+function itemActive(item, activePage) {
+  if (activePage === 'news') return isNewsItem(item);
+  return item.id === 'top';
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatDate(iso) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+function previewText(post) {
+  const text = post.stories.map((story) => story.headline).join(' · ');
+  if (text.length <= 180) return text;
+  return `${text.slice(0, 177).trimEnd()}…`;
+}
+
 function statusClass(kind) {
   if (!kind) return 'st';
   if (kind === 'prog' || kind === 'built') return `st ${kind}`;
@@ -53,13 +104,13 @@ function statusClass(kind) {
 function renderInitialSlide(trip) {
   const position = trip.objectPosition ? ` style="object-position:${escAttr(trip.objectPosition)}"` : '';
   if (trip.type === 'video') {
-    const poster = trip.poster ? ` poster="assets/trips/${escAttr(trip.poster)}"` : '';
+    const poster = trip.poster ? ` poster="/assets/trips/${escAttr(trip.poster)}"` : '';
     const webm = trip.srcWebm
-      ? `<source src="assets/trips/${escAttr(trip.srcWebm)}" type="video/webm">`
+      ? `<source src="/assets/trips/${escAttr(trip.srcWebm)}" type="video/webm">`
       : '';
-    return `<video playsinline webkit-playsinline muted preload="metadata"${poster} aria-label="${escAttr(trip.alt || trip.caption || 'Trip video')}"${position}>${webm}<source src="assets/trips/${escAttr(trip.src)}" type="video/mp4"></video>`;
+    return `<video playsinline webkit-playsinline muted preload="metadata"${poster} aria-label="${escAttr(trip.alt || trip.caption || 'Trip video')}"${position}>${webm}<source src="/assets/trips/${escAttr(trip.src)}" type="video/mp4"></video>`;
   }
-  return `<img src="assets/trips/${escAttr(trip.src)}" alt="${escAttr(trip.alt || trip.caption || '')}" width="900" height="1600" fetchpriority="high"${position}>`;
+  return `<img src="/assets/trips/${escAttr(trip.src)}" alt="${escAttr(trip.alt || trip.caption || '')}" width="900" height="1600" fetchpriority="high"${position}>`;
 }
 
 function renderDemo(demo) {
@@ -79,12 +130,11 @@ function renderDemo(demo) {
           </div>`;
 }
 
-export function renderPage(site, { css, js, boot }) {
+function renderShell(site, { css, js, boot, title, description, crumbExtra = '', activePage, mainId = '', mainInner }) {
   const profile = site.profile;
-  const first = site.trips[0];
-  const nav = site.navigation.map((item) => {
-    const active = item.id === 'top' ? ' class="active"' : '';
-    return `      <li><a href="#${escAttr(item.id)}"${active}>${NAV_ICONS[item.icon]}${escText(item.label)}</a></li>`;
+  const nav = navigationWithNews(site.navigation).map((item) => {
+    const active = itemActive(item, activePage) ? ' class="active"' : '';
+    return `      <li><a href="${escAttr(itemHref(item))}"${active}>${NAV_ICONS[item.icon]}${escText(item.label)}</a></li>`;
   }).join('\n');
 
   const platforms = site.social.map((item) => {
@@ -94,13 +144,94 @@ export function renderPage(site, { css, js, boot }) {
   }).join('\n');
 
   const topMenu = site.topMenu.map((item) =>
-    `      <li><a href="${escAttr(item.href)}">${escText(item.label)}</a></li>`
+    `      <li><a href="${escAttr(rootHref(item.href))}">${escText(item.label)}</a></li>`
   ).join('\n');
+
+  const mainAttr = mainId ? ` id="${escAttr(mainId)}"` : '';
+
+  return `<!doctype html>
+<html lang="${escAttr(site.site.language)}" data-theme-key="${escAttr(site.site.themeStorageKey)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escText(title)}</title>
+<meta name="description" content="${escAttr(description)}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+${boot.trim()}
+</script>
+<style>
+${css.replace(/\s*$/, '')}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<!-- ===== Sidebar ===== -->
+<aside class="side" id="side" aria-label="Sidebar">
+  <div class="me">
+    <a href="/#top" class="avatar"><img src="/assets/${escAttr(profile.portrait)}" alt="${escAttr(profile.portraitAlt)}" width="112" height="112"></a>
+    <a href="/#top" class="name">${escText(profile.name)}</a>
+    <p class="sub">${escText(profile.sidebarTagline)}</p>
+  </div>
+  <nav aria-label="Sections">
+    <ul>
+${nav}
+    </ul>
+  </nav>
+  <div class="platforms" aria-label="Elsewhere">
+    <button id="theme" type="button" aria-label="Toggle light or dark mode" title="Light / dark">
+      <svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+${platforms}
+  </div>
+  <div class="foot">© <span class="yr"></span> · ${escText(profile.locationCode)}</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="main"${mainAttr}>
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <span class="crumb">~/<b>${escText(site.site.crumb.handle)}</b>.${escText(site.site.crumb.suffix)}${escText(crumbExtra)}</span>
+    <ul class="topmenu" aria-label="Quick links">
+${topMenu}
+    </ul>
+  </header>
+${mainInner}
+</div>
+
+<script>
+${js.replace(/\s*$/, '')}
+</script>
+</body>
+</html>
+`;
+}
+
+function renderFooter(site) {
+  return `    <footer><span>© <span class="yr"></span> ${escText(site.profile.name)} · ${escText(site.profile.locationShort)}</span><span>${escText(site.site.footerTagline)}</span></footer>`;
+}
+
+function renderPostList(posts) {
+  const items = posts.map((post) => `        <li><a class="panel" href="/news/${escAttr(post.date)}/"><time datetime="${escAttr(post.date)}">${escText(formatDate(post.date))}</time><span class="post-copy"><span class="post-title">${escText(post.title)}</span><span class="post-preview">${escText(previewText(post))}</span></span></a></li>`).join('\n');
+  return `      <ul class="postlist">\n${items}\n      </ul>`;
+}
+
+function sampleBadge(sampleNote) {
+  return sampleNote ? ' <span class="sample">Fictional sample</span>' : '';
+}
+
+export function renderPage(site, { css, js, boot, posts = [], sampleNote = false }) {
+  const profile = site.profile;
+  const first = site.trips[0];
 
   const ctas = site.cta.map((item) => {
     const style = item.style === 'ghost' ? 'btn-ghost' : 'btn-solid';
     const icon = item.style === 'ghost' ? '' : ` ${ARROW}`;
-    return `          <a class="btn ${style}" href="${escAttr(item.href)}">${escText(item.label)}${icon}</a>`;
+    return `          <a class="btn ${style}" href="${escAttr(rootHref(item.href))}">${escText(item.label)}${icon}</a>`;
   }).join('\n');
 
   const stats = site.heroTrip.stats.map((item) =>
@@ -112,7 +243,7 @@ export function renderPage(site, { css, js, boot }) {
   ).join('\n');
 
   const explore = site.explore.cards.map((card) =>
-    `        <a href="${escAttr(card.href)}" class="panel xcard reveal"><div class="top"><span class="ctag">${escText(card.tag)}</span><span class="ccount">${escText(card.count)}</span></div><h3>${escText(card.title)}</h3><p>${escText(card.text)}</p><div class="cact"><span>${escText(card.action)}</span><span class="arr">→</span></div></a>`
+    `        <a href="${escAttr(rootHref(card.href))}" class="panel xcard reveal"><div class="top"><span class="ctag">${escText(card.tag)}</span><span class="ccount">${escText(card.count)}</span></div><h3>${escText(card.title)}</h3><p>${escText(card.text)}</p><div class="cact"><span>${escText(card.action)}</span><span class="arr">→</span></div></a>`
   ).join('\n');
 
   const aboutParas = site.about.paragraphs.map((paragraph, index) => {
@@ -143,66 +274,26 @@ ${item.facts.map((fact) => `            <div><dt>${escText(fact.label)}</dt><dd>
     : '';
 
   const contactLinks = site.contact.links.map((item) =>
-    `          <a href="${escAttr(item.href)}"${externalAttrs(item.href)}>${escText(item.label)} <small>${escText(item.short)}</small></a>`
+    `          <a href="${escAttr(rootHref(item.href))}"${externalAttrs(item.href)}>${escText(item.label)} <small>${escText(item.short)}</small></a>`
   ).join('\n');
 
-  return `<!doctype html>
-<html lang="${escAttr(site.site.language)}" data-theme-key="${escAttr(site.site.themeStorageKey)}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escText(site.site.title)}</title>
-<meta name="description" content="${escAttr(site.site.description)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>
-${boot.trim()}
-</script>
-<style>
-${css.replace(/\s*$/, '')}
-</style>
-</head>
-<body>
-<a class="skip" href="#content">Skip to content</a>
+  const teaser = posts.length
+    ? `
+    <section aria-labelledby="news-home-h">
+      <p class="kicker">News</p>
+      <h2 id="news-home-h">Tech and AI news</h2>
+      <p class="lede">The latest days. Each briefing has the story, the source, and a take.${sampleBadge(sampleNote)}</p>
+      ${renderPostList(posts.slice(0, 3))}
+      <p class="news-more"><a href="/news/">All news →</a></p>
+    </section>`
+    : '';
 
-<!-- ===== Sidebar ===== -->
-<aside class="side" id="side" aria-label="Sidebar">
-  <div class="me">
-    <a href="#top" class="avatar"><img src="assets/${escAttr(profile.portrait)}" alt="${escAttr(profile.portraitAlt)}" width="112" height="112"></a>
-    <a href="#top" class="name">${escText(profile.name)}</a>
-    <p class="sub">${escText(profile.sidebarTagline)}</p>
-  </div>
-  <nav aria-label="Sections">
-    <ul>
-${nav}
-    </ul>
-  </nav>
-  <div class="platforms" aria-label="Elsewhere">
-    <button id="theme" type="button" aria-label="Toggle light or dark mode" title="Light / dark">
-      <svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      <svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
-${platforms}
-  </div>
-  <div class="foot">© <span class="yr"></span> · ${escText(profile.locationCode)}</div>
-</aside>
-<div class="scrim" id="scrim"></div>
-
-<div class="main" id="top">
-  <header class="topbar">
-    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <span class="crumb">~/<b>${escText(site.site.crumb.handle)}</b>.${escText(site.site.crumb.suffix)}</span>
-    <ul class="topmenu" aria-label="Quick links">
-${topMenu}
-    </ul>
-  </header>
-
+  const mainInner = `
   <!-- ===== NOW strip (above the fold) ===== -->
   <div id="now" aria-label="What I'm doing now">
     <div class="nowbar"><span class="tag">${escText(site.now.tag)}</span><span>${escText(site.now.banner)}</span><span class="month mono">${escText(site.now.month)}</span></div>
     <div class="nowgrid">
-      <div class="first"><div class="lbl"><span class="live"></span>${escText(site.now.lead.label)}</div><div class="val">${escText(site.now.lead.value)}</div><a href="${escAttr(site.now.lead.href)}">${escText(site.now.lead.linkLabel)}</a></div>
+      <div class="first"><div class="lbl"><span class="live"></span>${escText(site.now.lead.label)}</div><div class="val">${escText(site.now.lead.value)}</div><a href="${escAttr(rootHref(site.now.lead.href))}">${escText(site.now.lead.linkLabel)}</a></div>
 ${nowCards}
     </div>
   </div>
@@ -259,7 +350,7 @@ ${explore}
         <p style="margin:0;color:var(--muted)">${escText(site.notes.empty)}</p>
       </div>
     </section>
-
+${teaser}
     <!-- ===== About ===== -->
     <section id="about" aria-labelledby="about-h">
       <p class="kicker">${escText(site.about.kicker)}</p>
@@ -321,14 +412,81 @@ ${contactLinks}
       </div>
     </section>
 
-    <footer><span>© <span class="yr"></span> ${escText(profile.name)} · ${escText(profile.locationShort)}</span><span>${escText(site.site.footerTagline)}</span></footer>
-  </main>
-</div>
+    ${renderFooter(site)}
+  </main>`;
 
-<script>
-${js.replace(/\s*$/, '')}
-</script>
-</body>
-</html>
-`;
+  return renderShell(site, {
+    css,
+    js,
+    boot,
+    title: site.site.title,
+    description: site.site.description,
+    activePage: 'home',
+    mainId: 'top',
+    mainInner,
+  });
+}
+
+function renderStory(story) {
+  const sources = story.sources.map((source) =>
+    `          <li><a href="${escAttr(source.url)}"${externalAttrs(source.url)}>${escText(source.label)}</a></li>`
+  ).join('\n');
+  return `        <article class="panel news-story reveal">
+          <h2>${escText(story.headline)}</h2>
+          <ul class="sources">
+${sources}
+          </ul>
+          <p class="take"><span>My take</span> ${escText(story.take)}</p>
+        </article>`;
+}
+
+export function renderNewsIndex(site, assets, { posts, sampleNote }) {
+  const mainInner = `
+  <main class="content" id="content">
+    <section class="news-index" aria-labelledby="news-h">
+      <p class="kicker">News</p>
+      <h1 id="news-h">Tech and AI news</h1>
+      <p class="lede">One page per day, newest first. Each story has a headline, its sources, and a take.${sampleBadge(sampleNote)}</p>
+      ${renderPostList(posts)}
+    </section>
+    ${renderFooter(site)}
+  </main>`;
+  return renderShell(site, {
+    ...assets,
+    title: `News · ${site.profile.name}`,
+    description: 'Daily tech and AI news. Each day lists the stories, the sources, and a take.',
+    crumbExtra: '/news',
+    activePage: 'news',
+    mainInner,
+  });
+}
+
+export function renderNewsDay(site, assets, post, { sampleNote }) {
+  const discuss = post.xUrl
+    ? `\n      <a class="btn btn-ghost" href="${escAttr(post.xUrl)}"${externalAttrs(post.xUrl)}>Discuss on X</a>`
+    : '';
+  const description = `${post.title}. ${post.stories[0]?.take || ''}`.trim();
+  const mainInner = `
+  <main class="content" id="content">
+    <section class="news-day" aria-labelledby="news-day-h">
+      <p class="kicker">News${sampleBadge(sampleNote)}</p>
+      <p class="news-date"><time datetime="${escAttr(post.date)}">${escText(formatDate(post.date))}</time></p>
+      <h1 id="news-day-h">${escText(post.title)}</h1>
+      <div class="news-stories">
+${post.stories.map(renderStory).join('\n')}
+      </div>
+      <div class="news-foot">
+      <a class="btn btn-ghost" href="/news/">All news</a>${discuss}
+      </div>
+    </section>
+    ${renderFooter(site)}
+  </main>`;
+  return renderShell(site, {
+    ...assets,
+    title: `${post.title} · News · ${site.profile.name}`,
+    description: description.length > 180 ? `${description.slice(0, 177).trimEnd()}…` : description,
+    crumbExtra: `/news/${post.date}`,
+    activePage: 'news',
+    mainInner,
+  });
 }

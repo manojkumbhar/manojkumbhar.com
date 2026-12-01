@@ -1,0 +1,46 @@
+# Copy this file into the private content repository
+# (manojkumbhar/manojkumbhar-site-data) as:
+#
+#   .github/workflows/redeploy-site.yml
+#
+# Do not commit the deploy hook URL. Store it as an Actions secret
+# named VERCEL_DEPLOY_HOOK_URL.
+#
+# Vercel rebuilds the public site repo on its own. It does not watch
+# the private content repo, so this workflow is what republishes the
+# site after a news post or a site.json edit.
+#
+# The branch below should be the branch the deploy hook builds
+# (the Vercel production branch, which is main for this project).
+# A push that only changes assets/ does not match the paths filter.
+# Add assets/** to that list if a new portrait or trip file should
+# republish the site as well.
+
+name: Redeploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'news/**'
+      - 'site.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST the Vercel deploy hook
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "Add the VERCEL_DEPLOY_HOOK_URL secret to this repository."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK_URL"
+          echo
+          echo "Deploy hook accepted."
