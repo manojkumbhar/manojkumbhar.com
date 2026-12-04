@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SAMPLE nutrient bottle">
+  <rect width="800" height="500" fill="#f3eadf"/>
+  <rect x="28" y="28" width="118" height="32" fill="#d9622b"/>
+  <text x="87" y="50" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#fff" font-weight="700">SAMPLE</text>
+  <rect x="360" y="110" width="80" height="40" fill="#1d1a16"/>
+  <path d="M340 150h120l30 40v180H310V190z" fill="#0f8f8a"/>
+  <rect x="330" y="230" width="140" height="70" fill="#fff" opacity=".85"/>
+  <text x="400" y="272" text-anchor="middle" font-family="ui-monospace,monospace" font-size="18" fill="#1d1a16" font-weight="700">SAMPLE</text>
+</svg>

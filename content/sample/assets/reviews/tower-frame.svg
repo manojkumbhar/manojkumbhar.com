@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SAMPLE tower frame">
+  <rect width="800" height="500" fill="#e8eef2"/>
+  <rect x="28" y="28" width="118" height="32" fill="#d9622b"/>
+  <text x="87" y="50" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#fff" font-weight="700">SAMPLE</text>
+  <path d="M330 120h140l40 250H290z" fill="none" stroke="#1d1a16" stroke-width="14"/>
+  <path d="M310 200h180M300 270h200M320 150h160" stroke="#0f8f8a" stroke-width="10"/>
+  <circle cx="400" cy="390" r="18" fill="#d9622b"/>
+</svg>

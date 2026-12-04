@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SAMPLE watering can">
+  <rect width="800" height="500" fill="#e7f0ea"/>
+  <rect x="28" y="28" width="118" height="32" fill="#d9622b"/>
+  <text x="87" y="50" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#fff" font-weight="700">SAMPLE</text>
+  <path d="M250 180h220l40 40v140H250z" fill="#0f8f8a"/>
+  <path d="M510 230h90l-20 70h-70z" fill="#1d1a16"/>
+  <path d="M280 180c20-50 80-70 120-40" fill="none" stroke="#d9622b" stroke-width="14" stroke-linecap="round"/>
+</svg>

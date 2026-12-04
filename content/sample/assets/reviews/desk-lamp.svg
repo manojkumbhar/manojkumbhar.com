@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SAMPLE desk lamp">
+  <rect width="800" height="500" fill="#f3eadf"/>
+  <rect x="28" y="28" width="118" height="32" fill="#d9622b"/>
+  <text x="87" y="50" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#fff" font-weight="700">SAMPLE</text>
+  <path d="M250 360h300M400 360V210" stroke="#1d1a16" stroke-width="14" stroke-linecap="round"/>
+  <path d="M400 210c80 0 140-40 150-90H250c10 50 70 90 150 90z" fill="#0f8f8a"/>
+  <circle cx="400" cy="150" r="10" fill="#d9622b"/>
+</svg>

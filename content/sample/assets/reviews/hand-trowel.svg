@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SAMPLE hand trowel">
+  <rect width="800" height="500" fill="#f6efe4"/>
+  <rect x="28" y="28" width="118" height="32" fill="#d9622b"/>
+  <text x="87" y="50" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#fff" font-weight="700">SAMPLE</text>
+  <path d="M470 140c40 50 40 120-10 170l-40 40-70-70 40-40c50-50 60-70 80-100z" fill="#0f8f8a"/>
+  <path d="M350 280L200 390" stroke="#1d1a16" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="190" cy="400" r="16" fill="#d9622b"/>
+</svg>
