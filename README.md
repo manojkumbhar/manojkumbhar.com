@@ -21,9 +21,11 @@ A content folder looks like this:
 
 ```text
 site.json
+reviews.json
 assets/portrait.jpg
 assets/trips/glass-lake.jpg
 assets/trips/red-canyon.jpg
+assets/reviews/desk-lamp.svg
 ```
 
 The portrait file name and the trip file names are whatever `site.json` points at. The build copies only those files into `dist/assets/` and writes `dist/assets/trips/trips.json` for the hero slideshow. The slideshow shows the first five trips.
@@ -38,7 +40,7 @@ The portrait file name and the trip file names are whatever `site.json` points a
 | --- | --- |
 | `site` | `<title>`, meta description, language, footer tagline, theme storage key, and the `~/handle.suffix` crumb |
 | `profile` | Name, portrait file, alt text, sidebar line, status, headline, prompt, intro, and the two location labels |
-| `navigation` | Sidebar links. Include an item with `"id": "top"`. `icon` is one of `home`, `now`, `notes`, `projects`, `about`, `beyond`, `experience`, `contact` |
+| `navigation` | Sidebar links. Include an item with `"id": "top"`. `icon` is one of `home`, `now`, `notes`, `projects`, `about`, `beyond`, `experience`, `contact`, `reviews` |
 | `topMenu` | Links in the top bar |
 | `social` | Sidebar icons, in sidebar order. `icon` is one of `mail`, `linkedin`, `github`, `x`, `link`. Optional `ariaLabel` and `title` |
 | `contact.links` | Contact rows, in their own order. Each has `label`, `href`, and `short` |
@@ -51,6 +53,31 @@ The portrait file name and the trip file names are whatever `site.json` points a
 A project `statusKind` is `prog` (teal), `built` (accent), or `""` (plain). One project may include `"demo": { "type": "carryover", "title": "...", "badge": "..." }`, which mounts the on-page addition widget.
 
 An image trip is `{ "type": "image", "src", "alt", "caption", "trip", "year" }`. A video trip adds `"poster"` and an optional `"srcWebm"`. Optional `"objectPosition"` is a simple value such as `"center 30%"`. Put the newest trip first. Photos work best as portraits (JPEG or WebP). A video is a short muted MP4, an optional WebM, and a poster still. Strip location metadata from files before they go into a content repo you might publish.
+
+### Product reviews
+
+`reviews.json` is optional. It sits in the same directory as `site.json`. Local pictures sit in `assets/reviews/` next to `assets/portrait.jpg`. In the private content repository, that is the same folder the build already downloads: `reviews.json` beside `site.json`, and images under `assets/reviews/`.
+
+`schemaVersion` must be `1`. `title`, `kicker`, and `lede` are the page heading. `sections` is an array, in the order the page shows them. A new section is another object in that array. No template change is required.
+
+Each section has `id` (a simple fragment, used as the anchor), `title`, an optional `intro`, and `products`. Each product has:
+
+| Key | Required | What it is |
+| --- | --- | --- |
+| `name` | yes | Product name |
+| `review` | yes | A short note in your own words |
+| `image` | yes | A file under `assets/reviews/` (`lamp.jpg`, `office/lamp.jpg`, or `assets/reviews/lamp.jpg`) or an `https://` URL |
+| `alt` | yes | Image description |
+| `url` | yes | An `https://` link on `amazon.in` or `amzn.to` only. The page prints it as a normal link, with `target="_blank"` and `rel="sponsored noopener"`. Do not use a redirect script |
+| `rating` | no | A whole number from 1 to 5. Leave the key out to hide the stars |
+
+The page adds this line above the sections: "As an Amazon Associate I earn from qualifying purchases."
+
+When `reviews.json` contains at least one product, the build writes `dist/reviews/index.html` and adds a Reviews link to the sidebar and the top bar. You do not need a navigation entry in `site.json` for that link. An entry with `"id": "reviews"` is used as the label if you add one.
+
+When `reviews.json` is missing, the page is left out of the build. When the file exists and every product list is empty, the page shows a short "Coming soon" message and stays out of the nav, so an empty catalog is never linked from the home page. Optional `empty` replaces that sentence.
+
+`content/sample/reviews.json` is a fictional example. The names, sentences, pictures, and links are placeholders.
 
 ## Which content the build uses
 

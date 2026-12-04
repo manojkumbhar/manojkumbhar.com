@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs';
-import { access } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { repoRoot } from './content.mjs';
@@ -24,14 +24,16 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1');
   let rel = decodeURIComponent(url.pathname);
   if (rel.endsWith('/')) rel += 'index.html';
-  const file = path.resolve(root, `.${rel}`);
+  let file = path.resolve(root, `.${rel}`);
   if (file !== root && !file.startsWith(`${root}${path.sep}`)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
   }
   try {
-    await access(file);
+    const info = await stat(file);
+    if (info.isDirectory()) file = path.join(file, 'index.html');
+    await stat(file);
   } catch {
     res.writeHead(404);
     res.end('Not found');

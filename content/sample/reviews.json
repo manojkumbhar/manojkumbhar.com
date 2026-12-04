@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "title": "Product reviews",
+  "kicker": "Gear",
+  "lede": "SAMPLE page. Every card on this preview is a placeholder. Nothing here was bought, tested, or recommended.",
+  "sections": [
+    {
+      "id": "office-desk",
+      "title": "Office desk setup",
+      "intro": "SAMPLE section. These desk items are stand-ins, not real gear.",
+      "products": [
+        {
+          "name": "SAMPLE desk lamp",
+          "review": "SAMPLE placeholder. This is not a real review, and the button does not open a real product.",
+          "rating": 4,
+          "image": "desk-lamp.svg",
+          "alt": "Placeholder drawing of a desk lamp, labeled SAMPLE",
+          "url": "https://www.amazon.in/sample-desk-lamp"
+        },
+        {
+          "name": "SAMPLE monitor arm",
+          "review": "SAMPLE placeholder. Replace this sentence with your own note. No product was used.",
+          "image": "monitor-arm.svg",
+          "alt": "Placeholder drawing of a monitor arm, labeled SAMPLE",
+          "url": "https://www.amazon.in/sample-monitor-arm"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "title": "Garden setup",
+      "intro": "SAMPLE section. Garden pictures below are drawings, not photos of real tools.",
+      "products": [
+        {
+          "name": "SAMPLE watering can",
+          "review": "SAMPLE placeholder. The link is a dummy amazon.in address with no affiliate tag.",
+          "rating": 5,
+          "image": "watering-can.svg",
+          "alt": "Placeholder drawing of a watering can, labeled SAMPLE",
+          "url": "https://www.amzn.to/sample-watering-can"
+        },
+        {
+          "name": "SAMPLE hand trowel",
+          "review": "SAMPLE placeholder. Swap the name, the sentence, and the picture when you add a real note.",
+          "rating": 3,
+          "image": "hand-trowel.svg",
+          "alt": "Placeholder drawing of a hand trowel, labeled SAMPLE",
+          "url": "https://www.amazon.in/sample-hand-trowel"
+        }
+      ]
+    },
+    {
+      "id": "aeroponic-tower",
+      "title": "Aeroponic tower setup",
+      "intro": "SAMPLE section. The tower and bottle are made-up placeholders.",
+      "products": [
+        {
+          "name": "SAMPLE tower frame",
+          "review": "SAMPLE placeholder. This card exists so the section has something to show in the template.",
+          "rating": 4,
+          "image": "tower-frame.svg",
+          "alt": "Placeholder drawing of a tower frame, labeled SAMPLE",
+          "url": "https://www.amazon.in/sample-tower-frame"
+        },
+        {
+          "name": "SAMPLE nutrient bottle",
+          "review": "SAMPLE placeholder. Leave rating out, as this card does, when you do not want a score.",
+          "image": "nutrient-bottle.svg",
+          "alt": "Placeholder drawing of a bottle, labeled SAMPLE",
+          "url": "https://www.amzn.to/sample-nutrient-bottle"
+        }
+      ]
+    }
+  ]
+}

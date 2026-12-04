@@ -196,6 +196,20 @@ h2{font-size:clamp(1.6rem,2.6vw,2.15rem);margin-bottom:10px}
 .demo .row{display:flex;gap:8px;justify-content:center}
 .demo .btn{padding:8px 12px;font-size:.68rem}
 
+/* ===== Product reviews ===== */
+.page-head{padding-bottom:8px}
+.page-head h1{font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:700;margin-bottom:10px}
+.disclosure{margin:18px 0 0;padding:14px 16px;border:1px dashed var(--accent-line);background:var(--accent-soft);font-size:.98rem}
+.review-group{padding-top:40px}
+.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.product{display:flex;flex-direction:column;padding:0;overflow:hidden;min-width:0}
+.product img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#efe6d8;border-bottom:1px solid var(--line)}
+.product .body{display:flex;flex-direction:column;gap:10px;padding:18px 18px 20px;flex:1}
+.product h3{font-size:1.25rem}
+.product .rating{margin:0;color:var(--accent);letter-spacing:.14em;font-size:1rem;line-height:1}
+.product .blurb{margin:0;color:var(--muted);font-size:.95rem;flex:1}
+.product .btn{margin-top:6px;min-height:48px;align-self:flex-start}
+
 /* ===== Beyond ===== */
 .beyond{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .chip{padding:18px}
@@ -248,6 +262,7 @@ footer{padding:30px 0 10px;font-family:var(--mono);font-size:.72rem;color:var(--
   .content{padding:0 18px 30px}
   .hero,.about,.contact{grid-template-columns:1fr}
   .projects{grid-template-columns:1fr}
+  .product .btn{align-self:stretch;width:100%;justify-content:center}
   .beyond{grid-template-columns:repeat(2,1fr)}
   .tl{grid-template-columns:1fr;padding-left:6px}
   .tl::before{left:11px;right:auto;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(180deg,var(--accent),var(--line))}

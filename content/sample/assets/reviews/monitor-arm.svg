@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="SAMPLE monitor arm">
+  <rect width="800" height="500" fill="#efe4d4"/>
+  <rect x="28" y="28" width="118" height="32" fill="#d9622b"/>
+  <text x="87" y="50" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" fill="#fff" font-weight="700">SAMPLE</text>
+  <rect x="230" y="120" width="340" height="210" rx="12" fill="#1d1a16"/>
+  <rect x="250" y="140" width="300" height="170" fill="#0f8f8a"/>
+  <path d="M400 330v50M320 390h160" stroke="#1d1a16" stroke-width="14" stroke-linecap="round"/>
+</svg>

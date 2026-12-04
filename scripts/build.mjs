@@ -2,11 +2,27 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { repoRoot, resolveContent, validateContent } from './content.mjs';
 import { renderPage } from './render.mjs';
+import { countProducts, isRemoteImage, loadReviews } from './reviews.mjs';
 
 const dist = path.join(repoRoot, 'dist');
 
 async function readSource(name) {
   return readFile(path.join(repoRoot, 'src', name), 'utf8');
+}
+
+async function copyReviewImages(reviews, contentDir) {
+  const files = new Set();
+  for (const section of reviews.sections) {
+    for (const product of section.products) {
+      if (!isRemoteImage(product.image)) files.add(product.image);
+    }
+  }
+  for (const file of files) {
+    const rel = path.posix.join('assets/reviews', file);
+    const target = path.join(dist, rel);
+    await mkdir(path.dirname(target), { recursive: true });
+    await cp(path.join(contentDir, rel), target);
+  }
 }
 
 async function copyReferencedAssets(site, contentDir) {
@@ -35,15 +51,32 @@ async function main() {
       throw failure;
     }
     await validateContent(site, source.dir);
-    const html = renderPage(site, {
+    const loaded = await loadReviews(source.dir);
+    const showReviews = countProducts(loaded.reviews) > 0;
+    const shared = {
       css: await readSource('styles.css'),
       js: await readSource('site.js'),
       boot: await readSource('boot.js'),
-    });
+      reviews: loaded.reviews,
+      showReviews,
+    };
+    const html = renderPage(site, { ...shared, page: 'home' });
     await rm(dist, { recursive: true, force: true });
     await mkdir(dist, { recursive: true });
     await writeFile(path.join(dist, 'index.html'), html);
     await copyReferencedAssets(site, source.dir);
+    if (loaded.exists) {
+      await mkdir(path.join(dist, 'reviews'), { recursive: true });
+      await writeFile(path.join(dist, 'reviews', 'index.html'), renderPage(site, { ...shared, page: 'reviews' }));
+      if (showReviews) {
+        await copyReviewImages(loaded.reviews, source.dir);
+        console.log('Wrote dist/reviews/index.html');
+      } else {
+        console.log('Wrote dist/reviews/index.html (coming soon, no products)');
+      }
+    } else {
+      console.log('No reviews.json, product reviews page omitted');
+    }
     const trips = site.trips.slice(0, 5);
     await mkdir(path.join(dist, 'assets', 'trips'), { recursive: true });
     await writeFile(path.join(dist, 'assets', 'trips', 'trips.json'), `${JSON.stringify(trips, null, 2)}\n`);
